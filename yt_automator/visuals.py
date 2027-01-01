@@ -119,7 +119,9 @@ class VisualFetcher:
         return ((query.source == "archive" and self._search_commons(text, used))
                 or self._search("video", text, spec, used)
                 or (self.pixabay_key and self._search_pixabay(text, spec, used))
-                or self._search("photo", text, spec, used) or None)
+                or self._search("photo", text, spec, used)
+                or self._search_commons(text, used)
+                or None)
 
     def _search_pixabay(self, query: str, spec: FormatSpec, used: set[str]) -> dict[str, Any] | None:
         try:
@@ -167,6 +169,8 @@ class VisualFetcher:
         return None
 
     def _search(self, kind: str, query: str, spec: FormatSpec, used: set[str]) -> dict[str, Any] | None:
+        if not self.api_headers["Authorization"]:
+            return None
         url = f"https://api.pexels.com/{'videos' if kind == 'video' else 'v1'}/search"
         params = {"query": query, "orientation": spec.orientation, "per_page": 20}
         try:
